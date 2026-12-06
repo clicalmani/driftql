@@ -345,7 +345,7 @@ class SelectBridge extends Bridge
     private function executeQuery($builder, array $query) : ResponseInterface
     {
         try {
-            $builder->limit($query['offset'], $query['limit']);
+            $builder->skip($query['offset'])->limit($query['limit']);
 
             $data = $builder->get()->toArray();
             
@@ -361,7 +361,7 @@ class SelectBridge extends Bridge
                     ]
                 ]);
             }
-
+            
             return response()->json($data);
         } catch (\Exception $e) {
             throw $e;

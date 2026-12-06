@@ -4,14 +4,13 @@ namespace Tonka\DriftQL;
 use Clicalmani\Core\Http\Request;
 use Clicalmani\Core\Http\RequestInterface;
 use Clicalmani\Core\Http\ResponseInterface;
-use Clicalmani\Core\Support\Facades\DB;
 use Clicalmani\Validation\AsValidator;
 
 /**
  * Class WriteBridge
  *
  * Handles resource creation (store) and modification (update) requests 
- * within a database transaction over the DriftQL bridge layer.
+ * over the DriftQL bridge layer.
  *
  * @package Tonka\DriftQL
  * @author clicalmani
@@ -23,7 +22,6 @@ class WriteBridge extends Bridge
      *
      * @param \Clicalmani\Core\Http\RequestInterface $request
      * @return \Clicalmani\Core\Http\ResponseInterface
-     * @throws \Exception Re-throws any exception caught during transaction execution.
      */
     #[AsValidator(
         __dq_model: 'required|dql_model'
@@ -36,24 +34,18 @@ class WriteBridge extends Bridge
                 return response()->forbidden();
             }
             
-            return DB::transaction(function() {
-                try {
-                    /** @var \Clicalmani\Database\Factory\Models\Elegant */
-                    $instance = $this->getModel();
-                    
-                    // Populate model properties from request payload
-                    $instance->swap();
-                    
-                    // Persist model changes to the database
-                    $instance->save();
-                    
-                    return response()->success($instance);
-                } catch (\Exception $e) {
-                    throw $e;
-                }
-            });
+            /** @var \Clicalmani\Database\Factory\Models\Elegant */
+            $instance = $this->getModel();
+
+            // Populate model properties from request payload
+            $instance->swap();
+
+            // Persist model changes to the database
+            $instance->save();
+
+            return response()->success($instance);
         }
         
-        return response()->notFound();
+        return response()->status(400)->error();
     }
 }
