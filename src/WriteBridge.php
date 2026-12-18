@@ -34,18 +34,22 @@ class WriteBridge extends Bridge
                 return response()->forbidden();
             }
             
-            /** @var \Clicalmani\Database\Factory\Models\Elegant */
-            $instance = $this->getModel();
+            try {
+                /** @var \Clicalmani\Database\Factory\Models\Elegant */
+                $instance = $this->getModel();
 
-            // Populate model properties from request payload
-            $instance->swap();
+                // Populate model properties from request payload
+                $instance->swap();
 
-            // Persist model changes to the database
-            $instance->save();
+                // Persist model changes to the database
+                $instance->save();
 
-            return response()->success($instance);
+                return response()->success($instance);
+            } catch (\PDOException $e) {
+                return response()->status(400)->error($e->getMessage());
+            }
         }
         
-        return response()->status(400)->error();
+        return response()->status(400)->error('Unauthorized action or policy not found.');
     }
 }
